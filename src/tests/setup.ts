@@ -6,20 +6,20 @@ import { server } from './mocks/server'
 // jsdom has no IntersectionObserver. Stub it so components that observe a
 // sentinel don't crash. Tests that need to trigger "scroll into view" can call
 // the captured callback directly (see triggerIntersection in test-utils).
-class MockIntersectionObserver implements IntersectionObserver {
-  readonly root = null
-  readonly rootMargin = ''
-  readonly thresholds = []
-  constructor(public callback: IntersectionObserverCallback) {
+export const intersectionCallbacks = new Set<IntersectionObserverCallback>()
+
+class MockIntersectionObserver {
+  private readonly callback: IntersectionObserverCallback
+  constructor(callback: IntersectionObserverCallback) {
+    this.callback = callback
     intersectionCallbacks.add(callback)
   }
   observe = vi.fn()
   unobserve = vi.fn()
+  takeRecords = vi.fn(() => [])
   disconnect = vi.fn(() => intersectionCallbacks.delete(this.callback))
-  takeRecords = () => []
 }
 
-export const intersectionCallbacks = new Set<IntersectionObserverCallback>()
 vi.stubGlobal('IntersectionObserver', MockIntersectionObserver)
 
 // Start the MSW server; fail loudly on any unmocked request so tests can

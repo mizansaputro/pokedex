@@ -12,7 +12,9 @@ export function useIntersectionObserver(
   const ref = useRef<HTMLDivElement | null>(null)
   // Keep the latest callback without re-subscribing the observer each render.
   const callback = useRef(onIntersect)
-  callback.current = onIntersect
+  useEffect(() => {
+    callback.current = onIntersect
+  }, [onIntersect])
 
   useEffect(() => {
     const element = ref.current
