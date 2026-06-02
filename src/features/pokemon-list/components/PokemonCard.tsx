@@ -31,7 +31,7 @@ export function PokemonCard({ pokemon }: { pokemon: Pokemon }) {
       transition={{ duration: 0.2, ease: 'easeOut' }}
       onMouseMove={handleMouseMove}
       style={{ '--spot': accent } as React.CSSProperties}
-      className="group relative flex flex-col overflow-hidden rounded-lg border border-border bg-surface p-3 transition-[box-shadow,border-color] duration-200 hover:border-border-strong hover:shadow-[0_8px_30px_-12px_rgba(0,0,0,0.25)]"
+      className="group relative flex h-full flex-col overflow-hidden rounded-lg border border-border bg-surface p-3 transition-[box-shadow,border-color] duration-200 hover:border-border-strong hover:shadow-[0_8px_30px_-12px_rgba(0,0,0,0.25)]"
     >
       {/* Cursor-following spotlight, tinted by the primary type. */}
       <span
