@@ -2,34 +2,50 @@
 import { http, HttpResponse } from 'msw'
 import {
   ELECTRIC_TYPE_DETAIL_DTO,
-  LIST_DTO,
+  FIRST_PAGE_RESULTS,
   makePokemonDTO,
+  NAMED_POKEMON,
+  TOTAL_COUNT,
   TYPE_LIST_DTO,
 } from '@/tests/fixtures/pokemon'
 
 const BASE = 'https://pokeapi.co/api/v2'
 
-const POKEMON_BY_ID: Record<string, Parameters<typeof makePokemonDTO>[0]> = {
-  '1': { id: 1, name: 'bulbasaur', types: [{ slot: 1, type: { name: 'grass', url: '' } }, { slot: 2, type: { name: 'poison', url: '' } }] },
-  '4': { id: 4, name: 'charmander', types: [{ slot: 1, type: { name: 'fire', url: '' } }] },
-  '25': { id: 25, name: 'pikachu' },
-  '26': { id: 26, name: 'raichu', types: [{ slot: 1, type: { name: 'electric', url: '' } }] },
-  '100': { id: 100, name: 'voltorb', types: [{ slot: 1, type: { name: 'electric', url: '' } }] },
-}
-
 export const handlers = [
+  // Browse list — offset-aware so successive pages return distinct items.
   http.get(`${BASE}/pokemon`, ({ request }) => {
     const url = new URL(request.url)
-    // Only the browse-list call (no id) is handled here.
-    if (url.pathname.endsWith('/pokemon')) {
-      return HttpResponse.json(LIST_DTO)
-    }
-    return HttpResponse.json(makePokemonDTO())
+    const offset = Number(url.searchParams.get('offset') ?? '0')
+    const limit = Number(url.searchParams.get('limit') ?? '24')
+
+    const results =
+      offset === 0
+        ? FIRST_PAGE_RESULTS
+        : Array.from({ length: limit }, (_, i) => {
+            // Offset into a high id range so later pages never collide with
+            // the named first-page ids (1, 4, 25).
+            const id = 1000 + offset + i
+            return { name: `pokemon-${id}`, url: `${BASE}/pokemon/${id}/` }
+          })
+
+    return HttpResponse.json({
+      count: TOTAL_COUNT,
+      next: `${BASE}/pokemon?offset=${offset + limit}&limit=${limit}`,
+      previous: null,
+      results,
+    })
   }),
 
+  // Detail — id-aware so generated pages map to consistent Pokémon.
   http.get(`${BASE}/pokemon/:nameOrId`, ({ params }) => {
     const key = String(params.nameOrId)
-    const override = POKEMON_BY_ID[key] ?? { name: key }
+    if (NAMED_POKEMON[key]) {
+      return HttpResponse.json(makePokemonDTO(NAMED_POKEMON[key]))
+    }
+    const numeric = Number(key)
+    const override = Number.isNaN(numeric)
+      ? { name: key }
+      : { id: numeric, name: `pokemon-${numeric}` }
     return HttpResponse.json(makePokemonDTO(override))
   }),
 

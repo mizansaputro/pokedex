@@ -1,10 +1,12 @@
 /** Minimal but realistic PokeAPI fixtures for deterministic tests. */
 import type {
-  PokeApiListDTO,
+  PokeApiNamedResource,
   PokeApiPokemonDTO,
   PokeApiTypeDetailDTO,
   PokeApiTypeListDTO,
 } from '@/types/api'
+
+export const TOTAL_COUNT = 1302
 
 export function makePokemonDTO(
   overrides: Partial<PokeApiPokemonDTO> = {},
@@ -38,15 +40,23 @@ export function makePokemonDTO(
   }
 }
 
-export const LIST_DTO: PokeApiListDTO = {
-  count: 1302,
-  next: 'https://pokeapi.co/api/v2/pokemon?offset=24&limit=24',
-  previous: null,
-  results: [
-    { name: 'bulbasaur', url: 'https://pokeapi.co/api/v2/pokemon/1/' },
-    { name: 'charmander', url: 'https://pokeapi.co/api/v2/pokemon/4/' },
-    { name: 'pikachu', url: 'https://pokeapi.co/api/v2/pokemon/25/' },
-  ],
+/** Named first page used by both the service and integration tests. */
+export const FIRST_PAGE_RESULTS: PokeApiNamedResource[] = [
+  { name: 'bulbasaur', url: 'https://pokeapi.co/api/v2/pokemon/1/' },
+  { name: 'charmander', url: 'https://pokeapi.co/api/v2/pokemon/4/' },
+  { name: 'pikachu', url: 'https://pokeapi.co/api/v2/pokemon/25/' },
+]
+
+/** Detail overrides keyed by id or name, returned by the detail handler. */
+export const NAMED_POKEMON: Record<string, Partial<PokeApiPokemonDTO>> = {
+  '1': { id: 1, name: 'bulbasaur', types: [{ slot: 1, type: { name: 'grass', url: '' } }, { slot: 2, type: { name: 'poison', url: '' } }] },
+  bulbasaur: { id: 1, name: 'bulbasaur', types: [{ slot: 1, type: { name: 'grass', url: '' } }, { slot: 2, type: { name: 'poison', url: '' } }] },
+  '4': { id: 4, name: 'charmander', types: [{ slot: 1, type: { name: 'fire', url: '' } }] },
+  charmander: { id: 4, name: 'charmander', types: [{ slot: 1, type: { name: 'fire', url: '' } }] },
+  '25': { id: 25, name: 'pikachu' },
+  pikachu: { id: 25, name: 'pikachu' },
+  '26': { id: 26, name: 'raichu', types: [{ slot: 1, type: { name: 'electric', url: '' } }] },
+  '100': { id: 100, name: 'voltorb', types: [{ slot: 1, type: { name: 'electric', url: '' } }] },
 }
 
 export const TYPE_LIST_DTO: PokeApiTypeListDTO = {
