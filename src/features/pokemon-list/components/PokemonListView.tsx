@@ -94,16 +94,39 @@ export function PokemonListView() {
           isPlaceholderData ? 'opacity-50' : 'opacity-100',
         )}
       >
+        {/* One collection: next-page skeletons are injected as trailing items
+            in the SAME grid, in the exact slots the incoming Pokémon will fill.
+            Rendering PAGE_SIZE of them means each is swapped 1:1 for a real card
+            when the page resolves — no layout shift, no separate section. */}
         <PokemonGrid>
           {items.map((pokemon) => (
             <PokemonGridItem key={pokemon.id}>
               <PokemonCard pokemon={pokemon} />
             </PokemonGridItem>
           ))}
+          {isFetchingNextPage
+            ? Array.from({ length: PAGE_SIZE }).map((_, i) => (
+                <li key={`loading-${i}`} aria-hidden="true">
+                  <PokemonCardSkeleton />
+                </li>
+              ))
+            : null}
         </PokemonGrid>
       </div>
 
-      {isFetchingNextPage ? <SkeletonGrid count={PAGE_SIZE / 2} /> : null}
+      {/* Subtle continuation feedback near the sentinel. The grid skeletons are
+          decorative (aria-hidden); this polite status announces to screen
+          readers without disrupting navigation. */}
+      <div className="pt-1 text-center text-sm text-fg-subtle">
+        {isFetchingNextPage ? (
+          <p role="status" className="inline-flex items-center gap-2">
+            <span className="size-1.5 animate-pulse rounded-full bg-fg-subtle" />
+            Loading more Pokémon…
+          </p>
+        ) : !hasNextPage ? (
+          <p>You’ve reached the end — {total.toLocaleString()} Pokémon</p>
+        ) : null}
+      </div>
 
       {/* Infinite-scroll trigger. */}
       <div ref={sentinelRef} aria-hidden="true" className="h-px" />
