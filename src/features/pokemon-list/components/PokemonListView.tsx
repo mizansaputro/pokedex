@@ -54,6 +54,8 @@ export function PokemonListView() {
     { enabled: hasNextPage && !search },
   )
 
+  const total = data?.pages[0]?.total ?? 0
+
   if (isPending) return <SkeletonGrid />
   if (isError) return <ErrorState onRetry={() => void refetch()} />
 
@@ -69,7 +71,16 @@ export function PokemonListView() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
+      <p
+        aria-live="polite"
+        className="text-sm text-fg-muted tabular"
+      >
+        {search
+          ? `${visible.length} ${visible.length === 1 ? 'result' : 'results'}`
+          : `${total.toLocaleString()} Pokémon`}
+      </p>
+
       <PokemonGrid>
         {visible.map((pokemon) => (
           <PokemonGridItem key={pokemon.id}>

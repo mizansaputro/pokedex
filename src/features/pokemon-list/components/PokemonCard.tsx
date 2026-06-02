@@ -31,7 +31,7 @@ export function PokemonCard({ pokemon }: { pokemon: Pokemon }) {
       transition={{ duration: 0.2, ease: 'easeOut' }}
       onMouseMove={handleMouseMove}
       style={{ '--spot': accent } as React.CSSProperties}
-      className="group relative flex flex-col overflow-hidden rounded-lg border border-border bg-surface p-3 transition-shadow hover:shadow-[0_8px_30px_-12px_rgba(0,0,0,0.25)]"
+      className="group relative flex flex-col overflow-hidden rounded-lg border border-border bg-surface p-3 transition-[box-shadow,border-color] duration-200 hover:border-border-strong hover:shadow-[0_8px_30px_-12px_rgba(0,0,0,0.25)]"
     >
       {/* Cursor-following spotlight, tinted by the primary type. */}
       <span
@@ -47,11 +47,11 @@ export function PokemonCard({ pokemon }: { pokemon: Pokemon }) {
         {formatDexId(pokemon.id)}
       </span>
 
-      <div className="relative z-10 mx-auto aspect-square w-full max-w-[160px]">
+      <div className="relative z-10 mt-2 grid aspect-square w-full place-items-center rounded-md bg-surface-2/50">
         <PokemonImage
           src={pokemon.imageUrl}
           alt={titleCase(pokemon.name)}
-          className="size-full p-2 transition-transform duration-200 group-hover:scale-105"
+          className="size-[78%] transition-transform duration-200 group-hover:scale-[1.06]"
         />
       </div>
 

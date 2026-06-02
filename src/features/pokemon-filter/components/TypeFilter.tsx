@@ -8,8 +8,9 @@ import { cn } from '@/utils/cn'
 
 /**
  * Type filter as a horizontally scrollable row of pills with an animated
- * active indicator (shared layout). Keyboard-operable; the active type is
- * announced via aria-pressed. Falls back to skeletons while loading.
+ * active indicator (shared layout). Each pill carries a type-color dot so the
+ * accent↔type link is learnable; the active pill is filled for instant
+ * recognition. Keyboard-operable; the active type is announced via aria-pressed.
  */
 export function TypeFilter() {
   const { data: types, isPending, isError } = useTypes()
@@ -21,28 +22,31 @@ export function TypeFilter() {
     return (
       <div className="flex gap-2 overflow-hidden">
         {Array.from({ length: 8 }).map((_, i) => (
-          <Skeleton key={i} className="h-8 w-20 shrink-0 rounded-full" />
+          <Skeleton key={i} className="h-9 w-20 shrink-0 rounded-full" />
         ))}
       </div>
     )
   }
 
   return (
-    <div
-      role="group"
-      aria-label="Filter by type"
-      className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-    >
-      <Pill label="All" selected={active === null} onClick={() => setType(null)} />
-      {types.map((type: PokemonType) => (
-        <Pill
-          key={type.name}
-          label={type.label}
-          selected={active === type.name}
-          accent={getTypeAccent(type.name)}
-          onClick={() => setType(toggle(active, type.name))}
-        />
-      ))}
+    // Right-edge fade hints that the row scrolls (esp. on mobile).
+    <div className="relative [mask-image:linear-gradient(to_right,#000_calc(100%-28px),transparent)]">
+      <div
+        role="group"
+        aria-label="Filter by type"
+        className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        <Pill label="All" selected={active === null} onClick={() => setType(null)} />
+        {types.map((type: PokemonType) => (
+          <Pill
+            key={type.name}
+            label={type.label}
+            selected={active === type.name}
+            accent={getTypeAccent(type.name)}
+            onClick={() => setType(toggle(active, type.name))}
+          />
+        ))}
+      </div>
     </div>
   )
 }
@@ -68,10 +72,15 @@ function Pill({
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={(e) => {
+        onClick()
+        // Keep the just-selected pill visible in the scrollable row.
+        // (Optional-chained: jsdom doesn't implement scrollIntoView.)
+        e.currentTarget.scrollIntoView?.({ inline: 'center', block: 'nearest' })
+      }}
       aria-pressed={selected}
       className={cn(
-        'relative shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
+        'relative flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium transition-colors',
         selected ? 'text-fg' : 'text-fg-muted hover:text-fg',
       )}
     >
@@ -79,8 +88,15 @@ function Pill({
         <motion.span
           layoutId="active-type-pill"
           transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-          className="absolute inset-0 rounded-full border border-border bg-surface-2"
-          style={accent ? { boxShadow: `inset 0 0 0 1px ${accent}40` } : undefined}
+          className="absolute inset-0 rounded-full border border-border-strong bg-surface-2"
+          style={accent ? { boxShadow: `inset 0 0 0 1px ${accent}55` } : undefined}
+        />
+      ) : null}
+      {accent ? (
+        <span
+          aria-hidden="true"
+          className="relative z-10 size-1.5 rounded-full transition-opacity"
+          style={{ backgroundColor: accent, opacity: selected ? 1 : 0.55 }}
         />
       ) : null}
       <span className="relative z-10">{label}</span>

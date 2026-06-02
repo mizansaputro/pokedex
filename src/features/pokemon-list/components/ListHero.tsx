@@ -9,7 +9,7 @@ export function ListHero() {
     <section className="relative overflow-hidden">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 h-72 w-[640px] max-w-[120%] -translate-x-1/2 rounded-full opacity-60 blur-3xl"
+        className="pointer-events-none absolute -top-20 left-1/2 h-56 w-[560px] max-w-[120%] -translate-x-1/2 rounded-full opacity-50 blur-3xl"
         style={{
           background:
             'radial-gradient(closest-side, color-mix(in srgb, var(--ring) 22%, transparent), transparent)',
@@ -19,12 +19,12 @@ export function ListHero() {
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25, ease: 'easeOut' }}
-        className="relative py-14 text-center sm:py-20"
+        className="relative py-9 text-center sm:py-12"
       >
-        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
           Pokédex
         </h1>
-        <p className="mx-auto mt-3 max-w-md text-balance text-fg-muted">
+        <p className="mx-auto mt-2.5 max-w-md text-balance text-sm text-fg-muted sm:text-base">
           Explore every Pokémon — browse the full index, filter by type, and dive
           into detailed stats.
         </p>
