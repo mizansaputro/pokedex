@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { ListPage } from '@/routes/ListPage'
+import { ListPage } from '@/pages/ListPage'
 import { useFilterStore } from '@/stores/filterStore'
 import { renderWithProviders } from '@/tests/test-utils'
 

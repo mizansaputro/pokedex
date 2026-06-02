@@ -1,19 +1,16 @@
-import type { MouseEvent } from 'react'
-import { Link } from 'react-router-dom'
-import { motion } from 'motion/react'
+import type { CSSProperties, MouseEvent } from 'react'
+import { Link } from '@tanstack/react-router'
 import type { Pokemon } from '@/types/domain'
 import { PokemonImage } from '@/components/ui/PokemonImage'
 import { TypeBadge } from '@/components/ui/TypeBadge'
 import { formatDexId, titleCase } from '@/utils/format'
 import { getTypeAccent } from '@/utils/typeColors'
 
-const MotionLink = motion.create(Link)
-
 /**
  * Premium Pokémon card. A subtle type-tinted spotlight follows the cursor and
- * the card lifts 2px on hover (DESIGN.md card spec). All motion respects
- * prefers-reduced-motion via the global MotionConfig. The entrance/stagger is
- * owned by the wrapping grid item (PokemonGrid).
+ * the card lifts on hover (CSS transform = GPU). All motion respects
+ * prefers-reduced-motion. The entrance/stagger is owned by the wrapping grid
+ * item (PokemonGrid).
  */
 export function PokemonCard({ pokemon }: { pokemon: Pokemon }) {
   const accent = pokemon.types[0] ? getTypeAccent(pokemon.types[0]) : 'var(--accent)'
@@ -25,13 +22,12 @@ export function PokemonCard({ pokemon }: { pokemon: Pokemon }) {
   }
 
   return (
-    <MotionLink
-      to={`/pokemon/${pokemon.name}`}
-      whileHover={{ y: -2 }}
-      transition={{ duration: 0.2, ease: 'easeOut' }}
+    <Link
+      to="/pokemon/$name"
+      params={{ name: pokemon.name }}
       onMouseMove={handleMouseMove}
-      style={{ '--spot': accent } as React.CSSProperties}
-      className="group relative flex h-full flex-col overflow-hidden rounded-lg border border-border bg-surface p-3 transition-[box-shadow,border-color] duration-200 hover:border-border-strong hover:shadow-[0_8px_30px_-12px_rgba(0,0,0,0.25)]"
+      style={{ '--spot': accent } as CSSProperties}
+      className="group relative flex h-full flex-col overflow-hidden rounded-lg border border-border bg-surface p-3 transition-[box-shadow,border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-[0_8px_30px_-12px_rgba(0,0,0,0.25)] motion-reduce:hover:translate-y-0"
     >
       {/* Cursor-following spotlight, tinted by the primary type. */}
       <span
@@ -64,6 +60,6 @@ export function PokemonCard({ pokemon }: { pokemon: Pokemon }) {
           <TypeBadge key={type} type={type} />
         ))}
       </div>
-    </MotionLink>
+    </Link>
   )
 }

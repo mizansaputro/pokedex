@@ -30,6 +30,10 @@ class MockResizeObserver {
 }
 vi.stubGlobal('ResizeObserver', MockResizeObserver)
 
+// jsdom doesn't implement window.scrollTo; TanStack Router's scroll
+// restoration calls it. Stub to silence "Not implemented" noise.
+vi.stubGlobal('scrollTo', vi.fn())
+
 // Start the MSW server; fail loudly on any unmocked request so tests can
 // never accidentally hit the real PokeAPI.
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))

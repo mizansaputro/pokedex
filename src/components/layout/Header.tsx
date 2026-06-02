@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from '@tanstack/react-router'
 import { motion } from 'motion/react'
 import { Container } from './Container'
 import { ThemeToggle } from '@/components/ThemeToggle'

@@ -1,9 +1,9 @@
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams } from '@tanstack/react-router'
 import { Container } from '@/components/layout/Container'
 import { DetailView } from '@/features/pokemon-detail'
 
 export function DetailPage() {
-  const { name } = useParams<{ name: string }>()
+  const { name } = useParams({ from: '/pokemon/$name' })
 
   return (
     <Container className="py-8">
@@ -28,7 +28,7 @@ export function DetailPage() {
         Back to Pokédex
       </Link>
 
-      {name ? <DetailView name={name} /> : null}
+      <DetailView name={name} />
     </Container>
   )
 }
