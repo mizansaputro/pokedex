@@ -6,7 +6,9 @@ import { PokemonGrid, PokemonGridItem } from './PokemonGrid'
 import { EmptyState, ErrorState } from '@/components/ui/states'
 import { useIntersectionObserver } from '@/hooks/useIntersectionObserver'
 import { useFilterStore } from '@/stores/filterStore'
+import { useSearchParam } from '@/features/pokemon-filter/hooks/useSearchParam'
 import { PAGE_SIZE } from '@/services/pokemonService'
+import { cn } from '@/utils/cn'
 import type { Pokemon } from '@/types/domain'
 
 function SkeletonGrid({ count = PAGE_SIZE }: { count?: number }) {
@@ -23,47 +25,53 @@ function SkeletonGrid({ count = PAGE_SIZE }: { count?: number }) {
 
 export function PokemonListView() {
   const type = useFilterStore((s) => s.type)
-  const search = useFilterStore((s) => s.search.trim().toLowerCase())
+  const [urlSearch, setSearch] = useSearchParam()
+  const search = urlSearch.trim()
 
   const {
     data,
     isPending,
     isError,
+    isPlaceholderData,
     refetch,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = usePokemonList(type)
+  } = usePokemonList({ type, search })
 
   const items = useMemo<Pokemon[]>(
     () => data?.pages.flatMap((page) => page.items) ?? [],
     [data],
   )
-
-  // Local search narrows the already-loaded set by name (instant, no refetch).
-  const visible = useMemo(
-    () => (search ? items.filter((p) => p.name.includes(search)) : items),
-    [items, search],
-  )
+  const total = data?.pages[0]?.total ?? 0
 
   const sentinelRef = useIntersectionObserver(
     () => {
       if (hasNextPage && !isFetchingNextPage) void fetchNextPage()
     },
-    // Pause auto-loading while a name search is active (search is client-side).
-    { enabled: hasNextPage && !search },
+    { enabled: hasNextPage },
   )
 
-  const total = data?.pages[0]?.total ?? 0
-
+  // First-ever load (no cached data to show): skeletons.
   if (isPending) return <SkeletonGrid />
-  if (isError) return <ErrorState onRetry={() => void refetch()} />
+  if (isError) {
+    return <ErrorState onRetry={() => void refetch()} />
+  }
 
-  if (visible.length === 0) {
+  if (items.length === 0) {
     return search ? (
       <EmptyState
         title={`No Pokémon match “${search}”`}
-        description="Try a different name or clear your search."
+        description="Check the spelling or try another name."
+        action={
+          <button
+            type="button"
+            onClick={() => setSearch('')}
+            className="rounded-md border border-border bg-surface px-4 py-2 text-sm font-medium text-fg transition-colors hover:bg-surface-2"
+          >
+            Clear search
+          </button>
+        }
       />
     ) : (
       <EmptyState />
@@ -72,22 +80,28 @@ export function PokemonListView() {
 
   return (
     <div className="space-y-4">
-      <p
-        aria-live="polite"
-        className="text-sm text-fg-muted tabular"
-      >
+      <p role="status" aria-live="polite" className="text-sm text-fg-muted tabular">
         {search
-          ? `${visible.length} ${visible.length === 1 ? 'result' : 'results'}`
+          ? `${total} ${total === 1 ? 'result' : 'results'} for “${search}”`
           : `${total.toLocaleString()} Pokémon`}
       </p>
 
-      <PokemonGrid>
-        {visible.map((pokemon) => (
-          <PokemonGridItem key={pokemon.id}>
-            <PokemonCard pokemon={pokemon} />
-          </PokemonGridItem>
-        ))}
-      </PokemonGrid>
+      {/* Dim (don't unmount) previous results while the next search loads, so
+          there's no skeleton flash or layout shift. */}
+      <div
+        className={cn(
+          'transition-opacity duration-200',
+          isPlaceholderData ? 'opacity-50' : 'opacity-100',
+        )}
+      >
+        <PokemonGrid>
+          {items.map((pokemon) => (
+            <PokemonGridItem key={pokemon.id}>
+              <PokemonCard pokemon={pokemon} />
+            </PokemonGridItem>
+          ))}
+        </PokemonGrid>
+      </div>
 
       {isFetchingNextPage ? <SkeletonGrid count={PAGE_SIZE / 2} /> : null}
 
