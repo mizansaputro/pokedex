@@ -5,7 +5,7 @@ import type { PokemonTypeName } from '@/types/domain'
  * used for badge fills and a subtle hero glow, never as page backgrounds.
  * Applied via a CSS variable so the UI stays driven by one value per type.
  */
-export const TYPE_ACCENT: Record<PokemonTypeName, string> = {
+const TYPE_ACCENT: Record<PokemonTypeName, string> = {
   normal: '#a8a77a',
   fire: '#f08030',
   water: '#6390f0',

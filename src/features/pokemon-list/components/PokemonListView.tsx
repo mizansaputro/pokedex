@@ -11,10 +11,10 @@ import { PAGE_SIZE } from '@/services/pokemonService'
 import { cn } from '@/utils/cn'
 import type { Pokemon } from '@/types/domain'
 
-function SkeletonGrid({ count = PAGE_SIZE }: { count?: number }) {
+function SkeletonGrid() {
   return (
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-      {Array.from({ length: count }).map((_, i) => (
+      {Array.from({ length: PAGE_SIZE }).map((_, i) => (
         <li key={i}>
           <PokemonCardSkeleton />
         </li>

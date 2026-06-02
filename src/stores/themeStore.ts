@@ -5,12 +5,11 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
-export type Theme = 'light' | 'dark'
+type Theme = 'light' | 'dark'
 
 interface ThemeState {
   theme: Theme
   toggle: () => void
-  setTheme: (theme: Theme) => void
 }
 
 function systemPrefersDark(): boolean {
@@ -20,7 +19,7 @@ function systemPrefersDark(): boolean {
   )
 }
 
-export function applyThemeClass(theme: Theme): void {
+function applyThemeClass(theme: Theme): void {
   if (typeof document === 'undefined') return
   document.documentElement.classList.toggle('dark', theme === 'dark')
 }
@@ -33,10 +32,6 @@ export const useThemeStore = create<ThemeState>()(
         const next: Theme = get().theme === 'dark' ? 'light' : 'dark'
         applyThemeClass(next)
         set({ theme: next })
-      },
-      setTheme: (theme) => {
-        applyThemeClass(theme)
-        set({ theme })
       },
     }),
     {
