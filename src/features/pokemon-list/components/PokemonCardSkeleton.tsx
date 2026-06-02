@@ -1,4 +1,4 @@
-import { Skeleton } from '@/components/ui/Skeleton'
+import { Skeleton } from "@/components/ui/Skeleton";
 
 /**
  * Skeleton that mirrors PokemonCard's box model EXACTLY (same wrapper, image
@@ -13,9 +13,9 @@ export function PokemonCardSkeleton() {
       <Skeleton className="mt-2 aspect-square w-full rounded-md" />
       <Skeleton className="mt-1 h-5 w-24" />
       <div className="mt-2 flex gap-1.5">
-        <Skeleton className="h-[18px] w-14 rounded-full" />
-        <Skeleton className="h-[18px] w-14 rounded-full" />
+        <Skeleton className="h-4.5 w-14 rounded-full" />
+        <Skeleton className="h-4.5 w-14 rounded-full" />
       </div>
     </div>
-  )
+  );
 }

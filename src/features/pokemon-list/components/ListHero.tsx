@@ -1,4 +1,4 @@
-import { motion, useScroll, useTransform } from 'motion/react'
+import { motion, useScroll, useTransform } from "motion/react";
 
 /**
  * Hero with a single calm spotlight glow (DESIGN.md: one accent per surface).
@@ -7,23 +7,23 @@ import { motion, useScroll, useTransform } from 'motion/react'
  * GPU-composited and never reflows the layout).
  */
 export function ListHero() {
-  const { scrollY } = useScroll()
-  const opacity = useTransform(scrollY, [0, 90], [1, 0])
-  const y = useTransform(scrollY, [0, 90], [0, -12])
-  const scale = useTransform(scrollY, [0, 90], [1, 0.985])
+  const { scrollY } = useScroll();
+  const opacity = useTransform(scrollY, [0, 90], [1, 0]);
+  const y = useTransform(scrollY, [0, 90], [0, -12]);
+  const scale = useTransform(scrollY, [0, 90], [1, 0.985]);
 
   return (
     <section className="relative overflow-hidden">
       <motion.div
         aria-hidden="true"
         style={{ opacity }}
-        className="pointer-events-none absolute -top-20 left-1/2 h-56 w-[560px] max-w-[120%] -translate-x-1/2 rounded-full opacity-50 blur-3xl"
+        className="pointer-events-none absolute -top-20 left-1/2 h-56 w-140 max-w-[120%] -translate-x-1/2 rounded-full opacity-50 blur-3xl"
       >
         <div
           className="size-full rounded-full"
           style={{
             background:
-              'radial-gradient(closest-side, color-mix(in srgb, var(--ring) 22%, transparent), transparent)',
+              "radial-gradient(closest-side, color-mix(in srgb, var(--ring) 22%, transparent), transparent)",
           }}
         />
       </motion.div>
@@ -33,7 +33,7 @@ export function ListHero() {
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.25, ease: 'easeOut' }}
+        transition={{ duration: 0.25, ease: "easeOut" }}
       >
         <motion.div
           style={{ opacity, y, scale }}
@@ -49,5 +49,5 @@ export function ListHero() {
         </motion.div>
       </motion.div>
     </section>
-  )
+  );
 }
