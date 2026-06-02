@@ -94,8 +94,29 @@ export async function getTypeIndex(
     .sort((a, b) => a.id - b.id)
 }
 
-/** Filter mode: paginate a pre-fetched type index and enrich the slice. */
-export async function getTypePage(
+/**
+ * The complete, lightweight index of every Pokémon (id + name + derived
+ * image). One cheap request, cached indefinitely — this is the searchable
+ * corpus so name search spans the entire dex, not just loaded pages.
+ */
+export async function getAllPokemonIndex(
+  signal?: AbortSignal,
+): Promise<Pokemon[]> {
+  const dto = await apiGet<PokeApiListDTO>('/pokemon?limit=100000&offset=0', {
+    signal,
+  })
+  return dto.results.map(mapListResource).sort((a, b) => a.id - b.id)
+}
+
+/** Case-insensitive name filter over a pre-built index. */
+export function filterIndexByName(index: Pokemon[], query: string): Pokemon[] {
+  const q = query.trim().toLowerCase()
+  if (!q) return index
+  return index.filter((p) => p.name.includes(q))
+}
+
+/** Paginate a pre-fetched index (type or search results) and enrich the slice. */
+export async function getIndexPage(
   index: Pokemon[],
   { offset, limit = PAGE_SIZE, signal }: PageParams,
 ): Promise<PokemonListPage> {
