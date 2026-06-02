@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
+  filterIndexByName,
+  getAllPokemonIndex,
+  getIndexPage,
   getPokemonByName,
   getPokemonPage,
   getTypeIndex,
-  getTypePage,
   getTypes,
 } from './pokemonService'
 
@@ -33,7 +35,7 @@ describe('pokemonService', () => {
 
     it('paginates the index client-side and enriches the slice', async () => {
       const index = await getTypeIndex('electric')
-      const page = await getTypePage(index, { offset: 0, limit: 2 })
+      const page = await getIndexPage(index, { offset: 0, limit: 2 })
       expect(page.total).toBe(3)
       expect(page.nextOffset).toBe(2)
       expect(page.items).toHaveLength(2)
@@ -41,9 +43,32 @@ describe('pokemonService', () => {
 
     it('returns a null next offset on the final slice', async () => {
       const index = await getTypeIndex('electric')
-      const page = await getTypePage(index, { offset: 2, limit: 2 })
+      const page = await getIndexPage(index, { offset: 2, limit: 2 })
       expect(page.nextOffset).toBeNull()
       expect(page.items).toHaveLength(1)
+    })
+  })
+
+  describe('name search', () => {
+    it('builds a full searchable index', async () => {
+      const index = await getAllPokemonIndex()
+      expect(index.map((p) => p.name)).toEqual(
+        expect.arrayContaining(['bulbasaur', 'charmander', 'pikachu']),
+      )
+    })
+
+    it('filters an index by name (case-insensitive, contains)', () => {
+      const index = [
+        { id: 1, name: 'bulbasaur', imageUrl: '', types: [] },
+        { id: 4, name: 'charmander', imageUrl: '', types: [] },
+        { id: 5, name: 'charmeleon', imageUrl: '', types: [] },
+      ]
+      expect(filterIndexByName(index, 'CHAR').map((p) => p.name)).toEqual([
+        'charmander',
+        'charmeleon',
+      ])
+      expect(filterIndexByName(index, '')).toHaveLength(3)
+      expect(filterIndexByName(index, 'zzz')).toHaveLength(0)
     })
   })
 

@@ -6,7 +6,7 @@ import { useFilterStore } from '@/stores/filterStore'
 import { renderWithProviders } from '@/tests/test-utils'
 
 afterEach(() => {
-  useFilterStore.setState({ type: null, search: '' })
+  useFilterStore.setState({ type: null })
 })
 
 describe('filter UI (TypeFilter + SearchInput)', () => {
@@ -43,9 +43,28 @@ describe('filter UI (TypeFilter + SearchInput)', () => {
       'char',
     )
 
-    expect(await screen.findByText('Charmander')).toBeInTheDocument()
-    await waitFor(() =>
-      expect(screen.queryByText('Bulbasaur')).not.toBeInTheDocument(),
+    // Debounced (350ms) → URL → query, so allow extra time to settle.
+    await waitFor(
+      () => expect(screen.queryByText('Bulbasaur')).not.toBeInTheDocument(),
+      { timeout: 2500 },
     )
+    expect(screen.getByText('Charmander')).toBeInTheDocument()
+  })
+
+  it('clears the search with the clear button and restores focus', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<ListPage />, { route: '/?search=char' })
+
+    // Starts in search mode (from the URL).
+    await waitFor(
+      () => expect(screen.queryByText('Bulbasaur')).not.toBeInTheDocument(),
+      { timeout: 2500 },
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Clear search' }))
+
+    // Back to the full browse list; focus returns to the input.
+    expect(await screen.findByText('Bulbasaur')).toBeInTheDocument()
+    expect(screen.getByRole('searchbox', { name: /search pokémon/i })).toHaveFocus()
   })
 })

@@ -8,7 +8,7 @@ import {
 } from '@/tests/test-utils'
 
 afterEach(() => {
-  useFilterStore.setState({ type: null, search: '' })
+  useFilterStore.setState({ type: null })
 })
 
 describe('PokemonListView', () => {
@@ -48,9 +48,8 @@ describe('PokemonListView', () => {
     expect(await screen.findByText('No Pokémon found')).toBeInTheDocument()
   })
 
-  it('narrows results by name search', async () => {
-    useFilterStore.setState({ search: 'char' })
-    renderWithProviders(<PokemonListView />)
+  it('searches the full index by name (from the URL)', async () => {
+    renderWithProviders(<PokemonListView />, { route: '/?search=char' })
 
     expect(await screen.findByText('Charmander')).toBeInTheDocument()
     await waitFor(() =>
@@ -59,9 +58,11 @@ describe('PokemonListView', () => {
   })
 
   it('shows a search-specific empty state when nothing matches', async () => {
-    useFilterStore.setState({ search: 'zzzzz' })
-    renderWithProviders(<PokemonListView />)
+    renderWithProviders(<PokemonListView />, { route: '/?search=zzzzz' })
 
     expect(await screen.findByText(/No Pokémon match/)).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Clear search' }),
+    ).toBeInTheDocument()
   })
 })
