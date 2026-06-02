@@ -22,6 +22,14 @@ class MockIntersectionObserver {
 
 vi.stubGlobal('IntersectionObserver', MockIntersectionObserver)
 
+// jsdom lacks ResizeObserver, which Framer Motion's useScroll may touch.
+class MockResizeObserver {
+  observe = vi.fn()
+  unobserve = vi.fn()
+  disconnect = vi.fn()
+}
+vi.stubGlobal('ResizeObserver', MockResizeObserver)
+
 // Start the MSW server; fail loudly on any unmocked request so tests can
 // never accidentally hit the real PokeAPI.
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
